@@ -109,6 +109,9 @@ SEARCH_SNIPPET_CMD="$SEARCH_SNIPPET_CMD | xargs printf \"https://github.com/sear
 NIX_SHELL_CMD='nix-shell --impure --run zsh -p $(echo "{}" | sed "s:nixpkgs/::g"'
 NIX_SHELL_CMD="$NIX_SHELL_CMD | tr -d \"\'\")"
 
+# > ADDED  by me < : prefill the query from the argument passed
+QUERY=$(printf '%q' "$*")
+
 PREVIEW_WINDOW="wrap"
 [ "$(tput cols)" -lt 90 ] && PREVIEW_WINDOW="$PREVIEW_WINDOW,up"
 
@@ -119,6 +122,7 @@ eval "$CMD print | fzf \
     --bind $'$SEARCH_SNIPPET_KEY:execute($SEARCH_SNIPPET_CMD | xargs $OPENER)' \
     --bind $'$NIX_SHELL_KEY:become($NIX_SHELL_CMD)' \
     --bind $'$PRINT_PREVIEW_KEY:become($CMD preview \$(cat $STATE_FILE) {})' \
+    --query $QUERY \
     --layout reverse \
     --scheme history \
     --preview-window='$PREVIEW_WINDOW' \
